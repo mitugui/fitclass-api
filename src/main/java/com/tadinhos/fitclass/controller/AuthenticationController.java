@@ -3,7 +3,8 @@ package com.tadinhos.fitclass.controller;
 import com.tadinhos.fitclass.domain.user.User;
 import com.tadinhos.fitclass.security.TokenService;
 import com.tadinhos.fitclass.security.dto.DataLogin;
-import com.tadinhos.fitclass.security.dto.DataTokenJWT;
+import com.tadinhos.fitclass.security.dto.DataUserAuthResponse;
+import com.tadinhos.fitclass.security.dto.DataAuthResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +25,19 @@ public class AuthenticationController {
     private TokenService tokenService;
 
     @PostMapping("/login")
-    public ResponseEntity<DataTokenJWT> login(@RequestBody @Valid DataLogin data) {
+    public ResponseEntity<DataAuthResponse> login(@RequestBody @Valid DataLogin data) {
         var authenticationToken = new UsernamePasswordAuthenticationToken(data.email(), data.password());
 
         var authentication = manager.authenticate(authenticationToken);
 
         var tokenJWT = tokenService.generateToken((User) authentication.getPrincipal());
 
-        return ResponseEntity.ok(new DataTokenJWT(tokenJWT));
+        return ResponseEntity.ok(new DataAuthResponse(
+            tokenJWT,
+            new DataUserAuthResponse(
+                authentication.getName(),
+                authentication.getAuthorities().stream().findFirst().get().getAuthority()
+            )
+        ));
     }
 }
