@@ -1,12 +1,17 @@
 package com.tadinhos.fitclass.domain.user;
 
 import com.tadinhos.fitclass.domain.address.Address;
+import com.tadinhos.fitclass.domain.gymowner.GymOwner;
+import com.tadinhos.fitclass.domain.gymrat.GymRat;
+import com.tadinhos.fitclass.domain.personal.Personal;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
@@ -23,6 +28,14 @@ import java.util.List;
 public class User implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (this instanceof GymRat) {
+            return List.of(new SimpleGrantedAuthority("GYM_RAT"));
+        } else if (this instanceof Personal) {
+            return List.of(new SimpleGrantedAuthority("PERSONAL"));
+        } else if (this instanceof GymOwner) {
+            return List.of(new SimpleGrantedAuthority("GYM_OWNER"));
+        }
+
         return List.of();
     }
 
